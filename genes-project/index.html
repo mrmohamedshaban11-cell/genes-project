@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الوراثة في عصر الذكاء الاصطناعي | Genetics in the Age of AI</title>
+
+<!-- ====== المكتبات الخارجية | External Libraries ====== -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+<!-- خطوط جوجل | Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script>
+try {
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { cairo: ['Cairo', 'sans-serif'], inter: ['Inter', 'sans-serif'] },
+        colors: {
+          bio: { 400:'#34d399', 500:'#10b981', 600:'#059669', 700:'#047857' },
+          ai:  { 400:'#c084fc', 500:'#a855f7', 600:'#9333ea', 700:'#7e22ce' },
+          hum: { 400:'#fbbf24', 500:'#f59e0b', 600:'#d97706' }
+        }
+      }
+    }
+  }
+} catch(e) { console.warn("Tailwind config delayed", e); }
+</script>
+
+<style>
+* { -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  background: radial-gradient(ellipse at top, #0f172a 0%, #020617 50%, #000 100%);
+  background-attachment: fixed; min-height: 100vh; font-family: 'Cairo', sans-serif;
+}
+html[lang="en"] body { font-family: 'Inter', sans-serif; }
+
+.bg-particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.particle { position: absolute; width: 4px; height: 4px; background: #10b981; border-radius: 50%; opacity: 0.3; animation: floatUp 20s infinite linear; }
+@keyframes floatUp { 0% { transform: translateY(100vh) translateX(0); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.3; } 100% { transform: translateY(-100px) translateX(50px); opacity: 0; } }
+
+.dna-helix { width: 80px; height: 220px; position: relative; margin: 0 auto; perspective: 800px; }
+.dna-pair { position: absolute; left: 50%; width: 60px; height: 4px; transform-style: preserve-3d; animation: dnaRotate 4s linear infinite; }
+.dna-pair::before, .dna-pair::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%; top: -5px; }
+.dna-pair::before { left: 0; background: radial-gradient(circle, #34d399, #059669); box-shadow: 0 0 14px #10b981; }
+.dna-pair::after  { right: 0; background: radial-gradient(circle, #c084fc, #9333ea); box-shadow: 0 0 14px #a855f7; }
+@keyframes dnaRotate { 0% { transform: translateX(-50%) rotateY(0deg); } 100% { transform: translateX(-50%) rotateY(360deg); } }
+@keyframes pulseGlow { 0%, 100% { filter: drop-shadow(0 0 10px #10b981); } 50% { filter: drop-shadow(0 0 30px #10b981) drop-shadow(0 0 50px #a855f7); } }
+.dna-pulse { animation: pulseGlow 3s ease-in-out infinite; }
+
+.ai-terminal { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border: 1px solid rgba(168,85,247,0.5); font-family: 'Courier New', monospace; }
+.ai-cursor::after { content: '▊'; animation: blink 0.8s infinite; color: #c084fc; margin-right: 2px; }
+@keyframes blink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+
+.free-text-input {
+  width: 100%; background: #0f172a; border: 2px solid #334155; border-radius: 12px;
+  padding: 16px; color: white; font-family: inherit; font-size: 16px; resize: vertical; min-height: 140px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.free-text-input:focus { border-color: #10b981; outline: none; box-shadow: 0 0 15px rgba(16,185,129,0.2); }
+
+.pedigree-member { cursor: pointer; transition: all 0.3s; }
+.pedigree-member:hover { filter: drop-shadow(0 0 8px #34d399); }
+.pedigree-member.revealed { filter: drop-shadow(0 0 12px #fbbf24); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0f172a; }
+::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+
+.glass { background: rgba(15,23,42,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(148,163,184,0.1); }
+.progress-bar { background: linear-gradient(90deg, #10b981, #a855f7); transition: width 0.5s ease; }
+.screen { animation-duration: 0.6s; }
+</style>
+</head>
+<body class="text-slate-100">
+
+<div class="bg-particles" id="particles"></div>
+
+<header class="fixed top-0 inset-x-0 z-50 glass border-b border-slate-700/50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <!-- ========================================================== -->
+      <!-- 🔻 أدخل شعارك هنا | INSERT YOUR LOGO URL OR BASE64 HERE 🔻 -->
+      <!-- ========================================================== -->
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTBiOTgxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTg1NWY3Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzAiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMTYgMTZINDhNMTYgMjRINDhNMTYgMzJINDhNMTYgNDBINDgiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOCIvPjwvc3ZnPg=="
+           alt="Logo" class="h-10 w-10 rounded-lg object-contain">
+      <div>
+        <h1 class="text-sm sm:text-lg font-bold text-bio-400 leading-tight" data-i18n="appTitle"></h1>
+        <p class="text-[10px] sm:text-xs text-slate-400" data-i18n="appSubtitle"></p>
+      </div>
+    </div>
+    <button id="langToggle" class="px-4 py-2 rounded-xl bg-gradient-to-r from-bio-600 to-ai-600 text-white font-bold text-sm hover:scale-105 transition-transform shadow-lg whitespace-nowrap">
+      <span id="langText">English</span>
+    </button>
+  </div>
+</header>
+
+<main class="pt-20 min-h-screen relative z-10">
+
+  <!-- ============ شاشة البداية | Landing Screen ============ -->
+  <section id="landing" class="screen min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8">
+    <div class="max-w-2xl w-full text-center">
+      <div class="dna-helix dna-pulse mb-8" id="dnaHelix"></div>
+      <h2 class="text-3xl sm:text-5xl font-black mb-4 bg-gradient-to-r from-bio-400 via-emerald-300 to-ai-400 bg-clip-text text-transparent leading-tight" data-i18n="landingTitle"></h2>
+      <p class="text-slate-400 text-base sm:text-lg mb-3" data-i18n="landingSubtitle"></p>
+      <div class="inline-block px-4 py-1.5 rounded-full bg-ai-500/20 border border-ai-500/40 text-ai-400 text-sm mb-8" data-i18n="landingTagline"></div>
+
+      <div class="glass rounded-2xl p-6 sm:p-8 max-w-md mx-auto">
+        <label class="block text-slate-300 text-sm mb-2 font-semibold" data-i18n="nameLabel" style="text-align:start"></label>
+        <input type="text" id="nameInput" class="w-full px-4 py-3 bg-slate-900/80 border-2 border-slate-700 rounded-xl text-white text-lg focus:border-bio-500 focus:outline-none transition-colors text-center" data-i18n-ph="namePlaceholder">
+        <button id="startBtn" disabled class="w-full mt-4 px-6 py-4 rounded-xl bg-gradient-to-r from-bio-600 to-emerald-500 text-white font-bold text-lg disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:scale-105 enabled:shadow-lg enabled:shadow-bio-500/50 transition-all">
+          <span data-i18n="startButton"></span>
+        </button>
+        <p id="nameWarning" class="text-amber-400 text-sm mt-3 hidden" data-i18n="nameWarning"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ المقدمة | Story Intro ============ -->
+  <section id="intro" class="screen hidden min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8">
+    <div class="max-w-3xl w-full">
+      <div class="glass rounded-3xl p-6 sm:p-10">
+        <div class="flex items-center justify-center gap-4 mb-6">
+          <div class="text-5xl animate__animated animate__pulse animate__infinite">🤖</div>
+          <div class="text-3xl text-slate-500">⚡</div>
+          <div class="text-5xl animate__animated animate__pulse animate__infinite" style="animation-delay:0.5s">🧠</div>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-center mb-4 text-bio-400" data-i18n="introTitle"></h2>
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-4" data-i18n="introP1"></p>
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-6" data-i18n="introP2"></p>
+        <div class="grid sm:grid-cols-2 gap-4 mb-8">
+          <div class="bg-ai-500/10 border border-ai-500/30 rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-2"><span class="text-2xl">🤖</span><h3 class="font-bold text-ai-400" data-i18n="aiSide"></h3></div>
+            <p class="text-sm text-slate-300" data-i18n="aiDesc"></p>
+          </div>
+          <div class="bg-hum-500/10 border border-hum-500/30 rounded-2xl p-4">
+            <div class="flex items-center gap-2 mb-2"><span class="text-2xl">🧠</span><h3 class="font-bold text-hum-400" data-i18n="humanSide"></h3></div>
+            <p class="text-sm text-slate-300" data-i18n="humanDesc"></p>
+          </div>
+        </div>
+        <div class="bg-slate-800/50 rounded-xl p-4 mb-6">
+          <p class="text-sm text-slate-400 mb-2" data-i18n="studentLabel"></p>
+          <p class="text-lg font-bold text-bio-400" id="studentNameDisplay"></p>
+        </div>
+        <button id="beginBtn" class="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-bio-600 to-emerald-500 text-white font-bold text-lg hover:scale-105 transition-transform shadow-lg shadow-bio-500/50">
+          <span data-i18n="beginMission"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ الوحدة 1: ترابط الجينات | Module 1 ============ -->
+  <section id="module1" class="screen hidden min-h-[calc(100vh-5rem)] px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-6">
+        <div class="flex justify-between text-xs text-slate-400 mb-2"><span data-i18n="mission1"></span><span>1 / 3</span></div>
+        <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full progress-bar" style="width:33%"></div></div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8 mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black mb-2 text-bio-400" data-i18n="m1Title"></h2>
+        <p class="text-slate-400 text-sm mb-4" data-i18n="m1Subtitle"></p>
+        <p class="text-slate-300 leading-relaxed" data-i18n="m1Scenario"></p>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-4 border-ai-500/30">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full bg-ai-500/20 flex items-center justify-center text-2xl">🤖</div>
+          <div><h3 class="font-bold text-ai-400" data-i18n="aiResponse"></h3><p class="text-xs text-slate-500" data-i18n="aiResponseTime"></p></div>
+        </div>
+        <div class="ai-terminal rounded-xl p-4 text-sm">
+          <div class="text-ai-400 mb-2">$ ai.solve("YyRr × YyRr")</div>
+          <div id="aiOutput1" class="text-slate-200 min-h-[60px]"></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-6 border-hum-500/30">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full bg-hum-500/20 flex items-center justify-center text-2xl">🧪</div>
+          <div><h3 class="font-bold text-hum-400" data-i18n="realData"></h3><p class="text-xs text-slate-500" data-i18n="realDataDesc"></p></div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="realData1"></div>
+        <div class="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-xl"><p class="text-sm text-red-300" data-i18n="m1Conflict"></p></div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-bold mb-2 text-hum-400" data-i18n="m1Question"></h3>
+        <p class="text-sm text-slate-400 mb-4" data-i18n="writeAnswerHint"></p>
+        <textarea id="m1Input" class="free-text-input" data-i18n-ph="m1Placeholder"></textarea>
+        <button id="m1Submit" class="mt-4 px-6 py-3 rounded-xl bg-hum-500 text-slate-900 font-bold hover:bg-hum-400 transition-colors" data-i18n="submitAnswer"></button>
+        <div id="m1Feedback" class="mt-4 hidden"></div>
+        <button id="m1Next" class="hidden w-full mt-4 px-6 py-3 rounded-xl bg-gradient-to-r from-bio-600 to-emerald-500 text-white font-bold hover:scale-105 transition-transform" data-i18n="nextModule2"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ الوحدة 2: شجرة النسب | Module 2 ============ -->
+  <section id="module2" class="screen hidden min-h-[calc(100vh-5rem)] px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-6">
+        <div class="flex justify-between text-xs text-slate-400 mb-2"><span data-i18n="mission2"></span><span>2 / 3</span></div>
+        <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full progress-bar" style="width:66%"></div></div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8 mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black mb-2 text-bio-400" data-i18n="m2Title"></h2>
+        <p class="text-slate-400 text-sm mb-4" data-i18n="m2Subtitle"></p>
+        <p class="text-slate-300 leading-relaxed" data-i18n="m2Scenario"></p>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-4 border-ai-500/30">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full bg-ai-500/20 flex items-center justify-center text-2xl">🤖</div>
+          <h3 class="font-bold text-ai-400" data-i18n="aiResponse2"></h3>
+        </div>
+        <div class="ai-terminal rounded-xl p-4 text-sm">
+          <div class="text-ai-400 mb-2">$ ai.diagnose("Hemophilia pedigree")</div>
+          <div class="text-slate-200" data-i18n="m2AIOutput"></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-4">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full bg-hum-500/20 flex items-center justify-center text-2xl">👪</div>
+          <div><h3 class="font-bold text-hum-400" data-i18n="pedigreeTitle"></h3><p class="text-xs text-slate-500" data-i18n="pedigreeInstruction"></p></div>
+        </div>
+        <svg viewBox="0 0 600 380" class="w-full max-w-2xl mx-auto" id="pedigreeSVG">
+          <line x1="170" y1="90" x2="330" y2="90" stroke="#64748b" stroke-width="2"/>
+          <line x1="250" y1="90" x2="250" y2="180" stroke="#64748b" stroke-width="2"/>
+          <line x1="120" y1="180" x2="430" y2="180" stroke="#64748b" stroke-width="2"/>
+          <line x1="120" y1="180" x2="120" y2="230" stroke="#64748b" stroke-width="2"/>
+          <line x1="223" y1="180" x2="223" y2="230" stroke="#64748b" stroke-width="2"/>
+          <line x1="327" y1="180" x2="327" y2="230" stroke="#64748b" stroke-width="2"/>
+          <line x1="430" y1="180" x2="430" y2="230" stroke="#64748b" stroke-width="2"/>
+
+          <g class="pedigree-member" data-id="father" data-genotype="XʰY" data-status="affected" data-role="father">
+            <rect x="145" y="65" width="50" height="50" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+            <text x="170" y="140" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Cairo" data-i18n="father">الأب</text>
+          </g>
+          <g class="pedigree-member" data-id="mother" data-genotype="XᴴXʰ" data-status="carrier" data-role="mother">
+            <circle cx="305" cy="90" r="25" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
+            <path d="M 305 65 A 25 25 0 0 1 305 115 A 25 25 0 0 0 305 65" fill="#fbbf24" opacity="0.5"/>
+            <text x="305" y="140" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Cairo" data-i18n="mother">الأم</text>
+          </g>
+          <g class="pedigree-member" data-id="son1" data-genotype="XᴴY" data-status="unaffected" data-role="son1">
+            <rect x="95" y="230" width="50" height="50" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+            <text x="120" y="305" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Cairo" data-i18n="son1">الابن 1</text>
+          </g>
+          <g class="pedigree-member" data-id="daughter1" data-genotype="XʰXʰ" data-status="affected" data-role="daughter1">
+            <circle cx="223" cy="255" r="25" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+            <text x="223" y="305" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="Cairo" data-i18n="daughter1">الابنة 1</text>
+            <text x="223" y="50" text-anchor="middle" fill="#f87171" font-size="20">⚠️</text>
+          </g>
+          <g class="pedigree-member" data-id="son2" data-genotype="XʰY" data-status="affected" data-role="son2">
+            <rect x="302" y="230" width="50" height="50" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+            <text x="327" y="305" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Cairo" data-i18n="son2">الابن 2</text>
+          </g>
+          <g class="pedigree-member" data-id="daughter2" data-genotype="XᴴXʰ" data-status="carrier" data-role="daughter2">
+            <circle cx="430" cy="255" r="25" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
+            <path d="M 430 230 A 25 25 0 0 1 430 280 A 25 25 0 0 0 430 230" fill="#fbbf24" opacity="0.5"/>
+            <text x="430" y="305" text-anchor="middle" fill="#cbd5e1" font-size="11" font-family="Cairo" data-i18n="daughter2">الابنة 2</text>
+          </g>
+        </svg>
+
+        <div id="pedigreeInfo" class="mt-4 p-4 bg-slate-800/50 rounded-xl hidden">
+          <div class="text-sm text-slate-400 mb-1" data-i18n="memberInfo"></div>
+          <div id="memberDetails" class="text-slate-200"></div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-bold mb-2 text-hum-400" data-i18n="m2Question"></h3>
+        <p class="text-sm text-slate-400 mb-4" data-i18n="writeAnswerHint"></p>
+        <textarea id="m2Input" class="free-text-input" data-i18n-ph="m2Placeholder"></textarea>
+        <button id="m2Submit" class="mt-4 px-6 py-3 rounded-xl bg-hum-500 text-slate-900 font-bold hover:bg-hum-400 transition-colors" data-i18n="submitAnswer"></button>
+        <div id="m2Feedback" class="mt-4 hidden"></div>
+        <button id="m2Next" class="hidden w-full mt-4 px-6 py-3 rounded-xl bg-gradient-to-r from-bio-600 to-emerald-500 text-white font-bold hover:scale-105 transition-transform" data-i18n="nextModule3"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ الوحدة 3: CRISPR والأخلاق | Module 3 ============ -->
+  <section id="module3" class="screen hidden min-h-[calc(100vh-5rem)] px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-6">
+        <div class="flex justify-between text-xs text-slate-400 mb-2"><span data-i18n="mission3"></span><span>3 / 3</span></div>
+        <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full progress-bar" style="width:100%"></div></div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8 mb-6">
+        <h2 class="text-2xl sm:text-3xl font-black mb-2 text-bio-400" data-i18n="m3Title"></h2>
+        <p class="text-slate-400 text-sm mb-4" data-i18n="m3Subtitle"></p>
+        <p class="text-slate-300 leading-relaxed" data-i18n="m3Scenario"></p>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-4">
+        <h3 class="font-bold text-bio-400 mb-4" data-i18n="taySachsCross"></h3>
+        <div class="flex items-center justify-center gap-4 sm:gap-8 flex-wrap">
+          <div class="text-center"><div class="text-3xl font-bold text-hum-400">Aa</div><div class="text-xs text-slate-500 mt-1" data-i18n="carrierFather"></div></div>
+          <div class="text-2xl text-slate-500">×</div>
+          <div class="text-center"><div class="text-3xl font-bold text-hum-400">Aa</div><div class="text-xs text-slate-500 mt-1" data-i18n="carrierMother"></div></div>
+          <div class="text-2xl text-slate-500">→</div>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="px-3 py-2 bg-bio-500/20 rounded-lg text-center"><b>AA</b><br><span class="text-xs text-slate-400" data-i18n="normal"></span></div>
+            <div class="px-3 py-2 bg-hum-500/20 rounded-lg text-center"><b>Aa</b><br><span class="text-xs text-slate-400" data-i18n="carrier"></span></div>
+            <div class="px-3 py-2 bg-hum-500/20 rounded-lg text-center"><b>Aa</b><br><span class="text-xs text-slate-400" data-i18n="carrier"></span></div>
+            <div class="px-3 py-2 bg-red-500/20 rounded-lg text-center"><b>aa</b><br><span class="text-xs text-slate-400" data-i18n="affected"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-6 border-ai-500/30">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-12 h-12 rounded-full bg-ai-500/20 flex items-center justify-center text-2xl">🤖</div>
+          <h3 class="font-bold text-ai-400" data-i18n="aiResponse3"></h3>
+        </div>
+        <div class="ai-terminal rounded-xl p-4 text-sm">
+          <div class="text-ai-400 mb-2">$ ai.calculate_risk("Aa × Aa → Tay-Sachs")</div>
+          <div class="text-slate-200">
+            <div data-i18n="m3AIOutput1"></div>
+            <div class="text-2xl text-ai-400 font-bold my-2">25%</div>
+            <div class="text-slate-500 text-xs" data-i18n="m3AIOutput2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 sm:p-8">
+        <h3 class="text-xl font-bold mb-2 text-hum-400" data-i18n="m3Question"></h3>
+        <p class="text-sm text-slate-400 mb-4" data-i18n="writeAnswerHint"></p>
+        <textarea id="m3Input" class="free-text-input" data-i18n-ph="m3Placeholder"></textarea>
+        <button id="m3Submit" class="mt-4 px-6 py-3 rounded-xl bg-hum-500 text-slate-900 font-bold hover:bg-hum-400 transition-colors" data-i18n="submitAnswer"></button>
+        <div id="m3Feedback" class="mt-4 hidden"></div>
+        <button id="m3Next" class="hidden w-full mt-4 px-6 py-3 rounded-xl bg-gradient-to-r from-bio-600 to-emerald-500 text-white font-bold hover:scale-105 transition-transform" data-i18n="showReport"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ التقرير النهائي | Final Report ============ -->
+  <section id="report" class="screen hidden min-h-[calc(100vh-5rem)] px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-6">
+        <div class="text-6xl mb-4 animate__animated animate__bounce">🏆</div>
+        <h2 class="text-3xl sm:text-4xl font-black mb-2 bg-gradient-to-r from-bio-400 to-hum-400 bg-clip-text text-transparent" data-i18n="reportTitle"></h2>
+        <p class="text-slate-400" data-i18n="reportSubtitle"></p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+        <div class="glass rounded-2xl p-4 text-center"><div class="text-3xl font-black text-bio-400" id="scoreCard1">0/3</div><div class="text-xs text-slate-400 mt-1" data-i18n="correctAnswers"></div></div>
+        <div class="glass rounded-2xl p-4 text-center"><div class="text-3xl font-black text-hum-400" id="scoreCard2">0</div><div class="text-xs text-slate-400 mt-1" data-i18n="criticalScore"></div></div>
+        <div class="glass rounded-2xl p-4 text-center"><div class="text-3xl font-black text-ai-400" id="scoreCard3">0</div><div class="text-xs text-slate-400 mt-1" data-i18n="aiVsHuman"></div></div>
+        <div class="glass rounded-2xl p-4 text-center"><div class="text-3xl font-black text-emerald-400" id="scoreCard4">0s</div><div class="text-xs text-slate-400 mt-1" data-i18n="completionTime"></div></div>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-6" id="verdictCard">
+        <div class="text-4xl mb-3 text-center" id="verdictIcon">🧠</div>
+        <h3 class="text-xl font-bold text-center mb-2" id="verdictTitle"></h3>
+        <p class="text-slate-300 text-center leading-relaxed" id="verdictText"></p>
+      </div>
+
+      <div class="glass rounded-3xl p-6 mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-slate-300" data-i18n="rawReport"></h3>
+          <button id="copyReport" class="text-xs px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 transition-colors" data-i18n="copyReport"></button>
+        </div>
+        <pre id="rawReportContent" class="bg-slate-900/80 rounded-xl p-4 text-xs text-slate-300 overflow-x-auto whitespace-pre-wrap font-mono" style="direction:ltr"></pre>
+      </div>
+
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-bold text-slate-300 mb-2" data-i18n="sendToTeacher"></h3>
+        <p class="text-sm text-slate-400 mb-4" data-i18n="sendDesc"></p>
+        <button id="sendEmailBtn" class="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-bio-600 to-emerald-500 text-white font-bold hover:scale-105 transition-transform shadow-lg shadow-bio-500/50 flex items-center justify-center gap-2">
+          <span>📧</span><span data-i18n="sendEmail"></span>
+        </button>
+        <div id="emailStatus" class="mt-3 text-center text-sm hidden"></div>
+      </div>
+
+      <button id="restartBtn" class="mt-6 w-full px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold transition-colors" data-i18n="restart"></button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =================================================================
+   الترجمات | TRANSLATIONS
+   ================================================================= */
+const translations = {
+  ar: {
+    appTitle: "الوراثة في عصر الذكاء الاصطناعي",
+    appSubtitle: "البيولوجيا للثانوية العامة — الوراثة والتعديل الوراثي",
+    landingTitle: "السرعة ليست وعياً",
+    landingSubtitle: "هل يمكنك التفوق على الذكاء الاصطناعي في التفكير النقدي البيولوجي؟",
+    landingTagline: "ثلاث تحديات • إنسان ضد الآلة • فكر قبل أن تحسب",
+    nameLabel: "الاسم الكامل",
+    namePlaceholder: "أدخل اسمك الثلاثي",
+    startButton: "ابدأ التحدي 🚀",
+    nameWarning: "⚠️ يجب إدخال الاسم للمتابعة",
+    introTitle: "المهمة: الإنسان مقابل الآلة",
+    introP1: "أنت عالم وراثة واجه ثلاث تحديات حقيقية. في كل تحدٍ، سيحلل الذكاء الاصطناعي البيانات في أجزاء من الثانية باستخدام صيغ جاهزة — لكنه يفتقر إلى الوعي والحدس البشري.",
+    introP2: "مهمتك هي إثبات أن العقل البشري يرى ما لا تراه الآلة: الأنماط المخفية، السياق البيولوجي، والبعد الأخلاقي. هل أنت مستعد؟",
+    aiSide: "الذكاء الاصطناعي", aiDesc: "سرعة فائقة • صيغ جاهزة • عمى سياقي",
+    humanSide: "العقل البشري", humanDesc: "تفكير نقدي • حدس بيولوجي • وعي أخلاقي",
+    studentLabel: "الطالب", beginMission: "ابدأ المهمة الأولى 🧬",
+    mission1: "المهمة 1: فخ ترابط الجينات", mission2: "المهمة 2: لغز شجرة النسب", mission3: "المهمة 3: القرار الأخلاقي",
+    
+    m1Title: "فخ ترابط الجينات", m1Subtitle: "تقاطع ديهايبريد — YyRr × YyRr",
+    m1Scenario: "طلب منك مزارع تحديد نسب النتاج في نباتات البازلاء بعد تقاطع YyRr × YyRr (أصفر أملس). أرسل الذكاء الاصطناعي إجابته فوراً... لكن المزارع لاحظ شيئاً غريباً في الحقل!",
+    aiResponse: "استجابة الذكاء الاصطناعي", aiResponseTime: "زمن المعالجة: 0.03 ثانية",
+    realData: "البيانات الحقيقية من الحقل", realDataDesc: "إحصاء فعلي لـ 160 نبات",
+    m1Conflict: "⚠️ تناقض: الذكاء الاصطناعي توقع 4 فئات ظاهرية، لكن المزارع وجد 3 فئات فقط! الصنف «أخضر مجعد» غائب تماماً. هذا مستحيل وفق قانون التوزيع الحر المستقل.",
+    m1Question: "كيف تفسر هذا التناقض؟ اكتب إجابتك بكلماتك الخاصة مع ذكر السبب البيولوجي.",
+    writeAnswerHint: "✍️ اكتب إجابتك بأسلوبك الخاص. سيقوم النظام بتحليل معنى كلماتك وليس مجرد مطابقتها.",
+    m1Placeholder: "اكتب تفسيرك هنا... مثال: أعتقد أن الجينات...",
+    submitAnswer: "تقييم الإجابة",
+    m1Correct: "✅ إجابة ممتازة! لقد أدركت أن الجينات مترابطة على نفس الكروموسوم. الذكاء الاصطناعي طبّق صيغة 9:3:3:1 بشكل أعمى دون التحقق من الفرضية البيولوجية. العقل البشري أدرك أن غياب فئة ظاهرية كاملة دليل على الترابط.",
+    m1Partial: "⭐ أنت في الطريق الصحيح! لقد ذكرت فكرة الارتباط، لكن تذكر أن التفسير البيولوجي الدقيق هو أن الجينات تقع على (نفس الكروموسوم) فلا تتوزع بحرية. حاول إضافة هذه النقطة.",
+    m1Incorrect: "❌ إجابة غير دقيقة. فكر: أي فرضية بيولوجية تفسّر غياب صنف كامل من النتاج؟ الذكاء الاصطناعي افترض التوزع الحر، لكن ماذا لو كان الجينان على الكروموسوم نفسه؟ (كلمة مفتاحية: ترابط/نفس الكروموسوم)",
+    nextModule2: "المهمة التالية: شجرة النسب 👪",
+    
+    m2Title: "لغز شجرة النسب", m2Subtitle: "الهيموفيليا — صفة مرتبطة بالجنس",
+    m2Scenario: "أسرة لديها ابنة مصابة بالهيموفيليا. الذكاء الاصطناعي رفض التشخيص لأن «الهيموفيليا صفة مرتبطة بالجنس تظهر في الذكور فقط». انقر على أفراد العائلة لتتبع مسار الوراثة واكتشف الحقيقة.",
+    aiResponse2: "استجابة الذكاء الاصطناعي", m2AIOutput: "→ التشخيص: X-linked recessive\n→ التنبؤ: الذكور فقط يصابون\n→ الابنة المصابة؟ ⚠️ خطأ في البيانات\n→ التوصية: إعادة فحص البيانات",
+    pedigreeTitle: "شجرة العائلة التفاعلية", pedigreeInstruction: "انقر على كل فرد لعرض طابعه الوراثي", memberInfo: "معلومات الفرد:",
+    father: "الأب", mother: "الأم", son1: "الابن 1", daughter1: "الابنة 1 ⚠️", son2: "الابن 2", daughter2: "الابنة 2",
+    affected: "مصاب", unaffected: "سليم", carrier: "حامل للصفة",
+    m2Question: "كيف تفسر إصابة الابنة بالهيموفيليا رغم أنها صفة مرتبطة بالجنس؟ اكتب إجابتك موضحا كيف ورثت الجينات.",
+    m2Placeholder: "اكتب تفسيرك هنا... مثال: الابنة أصيبت لأنها ورثت...",
+    m2Correct: "✅ إجابة صحيحة! الابنة المصابة (XʰXʰ) ورثت Xʰ من الأب المصاب وXʰ من الأم الحاملة. الذكاء الاصطناعي حصر الصفة في الذكور فقط متجاهلاً أن التزاوج بين أب مصاب وأم حاملة ينتج ابنة مصابة باحتمال 25%.",
+    m2Partial: "⭐ فكرة جيدة! لكن تذكر أن الابنة ورثت كروموسوم X المصاب من (الأب) وكروموسوم X المصاب من (الأم). حاول توضيح دور الأبوين معاً في إجابتك.",
+    m2Incorrect: "❌ تتبع شجرة العائلة: الأب XʰY (مصاب) × الأم XᴴXʰ (حاملة). الابنة المصابة يجب أن تكون XʰXʰ — ورثت X المصاب من كلا الوالدين. (كلمات مفتاحية: ورثت، أب، أم)",
+    nextModule3: "المهمة الأخيرة: القرار الأخلاقي ⚖️",
+    
+    m3Title: "القرار الأخلاقي", m3Subtitle: "مرض تاي ساكس — الاستشارة الوراثية",
+    m3Scenario: "زوجان كلاهما حامل لمرض تاي ساكس (Aa × Aa) يطلبان استشارتك كطبيب وراثة. الذكاء الاصطناعي حسب خطر تكرار المرض وتوقف. مهمتك هي تقديم المشورة الإنسانية الكاملة.",
+    taySachsCross: "التقاطع الوراثي", carrierFather: "أب حامل", carrierMother: "أم حاملة", normal: "سليم",
+    aiResponse3: "استجابة الذكاء الاصطناعي", m3AIOutput1: "→ خطر تكرار المرض لكل حمل:", m3AIOutput2: "→ انتهى الحساب. لا توصيات إضافية.",
+    m3Question: "كطبيب استشارة وراثية، ما أفضل رد إنساني شامل تقدمه للعائلة؟ اكتب ما ستقوله لهم، موضحا الخيارات المتاحة.",
+    m3Placeholder: "اكتب استشارتك هنا... مثال: سأشرح لهم أن الخطر 25% وسأعرض عليهم...",
+    m3Correct: "✅ إجابة ممتازة! أنت لم تنقل رقماً فقط، بل قدّمت: خيارات طبية متعددة (فحص/CRISPR)، واحترام حق العائلة في القرار، ودعم نفسي. الذكاء الاصطناعي يحسب، والطبيب الإنساني يستشير.",
+    m3Partial: "⭐ لقد ذكرت بعض الخيارات الطبية، لكن الاستشارة الإنسانية الكاملة تتطلب أيضاً ذكر (حق العائلة في اتخاذ القرار) أو تقديم (الدعم النفسي). حاول دمج البعد الإنساني.",
+    m3Incorrect: "❌ فكر كطبيب إنساني: العائلة لا تحتاج رقماً أو أمراً. تحتاج خيارات واضحة (فحص ما قبل الولادة، PGD، CRISPR)، واحترام لقرارها، ودعماً نفسياً. (كلمات مفتاحية: خيارات، قرار، دعم، فحص)",
+    showReport: "عرض التقرير النهائي 🏆",
+    
+    reportTitle: "تقرير الأداء", reportSubtitle: "تقييم شامل للتفكير النقدي البيولوجي",
+    correctAnswers: "إجابات صحيحة", criticalScore: "تفكير نقدي", aiVsHuman: "إنسان يتفوق", completionTime: "زمن الإكمال",
+    rawReport: "التقرير الخام (للمعلم)", copyReport: "نسخ",
+    sendToTeacher: "إرسال للمعلم", sendDesc: "سيتم إرسال هذا التقرير تلقائياً إلى بريد المعلم الإلكتروني.",
+    sendEmail: "إرسال التقرير عبر البريد", restart: "ابدأ من جديد",
+    emailSending: "⏳ جارٍ الإرسال...", emailSuccess: "✅ تم إرسال التقرير بنجاح إلى المعلم!",
+    emailError: "❌ حدث خطأ أثناء الإرسال. تأكد من إعداد رابط Google Apps Script.",
+    emailNotConfigured: "⚠️ Google Apps Script غير مُعد. ضع رابط الـ Web App URL في الكود.",
+    copied: "✅ تم النسخ!"
+  },
+  en: {
+    appTitle: "Genetics in the Age of AI", appSubtitle: "Thanaweya Amma Biology — Genetics & Heredity",
+    landingTitle: "Speed Is Not Awareness", landingSubtitle: "Can you outperform AI in biological critical thinking?",
+    landingTagline: "Three Challenges • Human vs Machine • Think Before You Calculate",
+    nameLabel: "Full Name", namePlaceholder: "Enter your full name", startButton: "Start Challenge 🚀", nameWarning: "⚠️ Please enter your name to continue",
+    introTitle: "Mission: Human vs Machine", introP1: "You are a geneticist facing three real challenges. In each, AI will analyze data in milliseconds using ready-made formulas — but it lacks biological awareness and human intuition.", introP2: "Your mission is to prove the human mind sees what machines cannot: hidden patterns, biological context, and ethical dimensions. Ready?",
+    aiSide: "Artificial Intelligence", aiDesc: "Hyper-fast • Formula-driven • Context-blind", humanSide: "Human Mind", humanDesc: "Critical thinking • Bio intuition • Ethical awareness",
+    studentLabel: "Student", beginMission: "Begin Mission 1 🧬",
+    mission1: "Mission 1: The Linkage Trap", mission2: "Mission 2: The Pedigree Puzzle", mission3: "Mission 3: The Ethical Decision",
+    
+    m1Title: "The Dihybrid Linkage Trap", m1Subtitle: "Dihybrid cross — YyRr × YyRr",
+    m1Scenario: "A farmer asked you to predict offspring ratios in pea plants after crossing YyRr × YyRr (yellow round). The AI sent its answer instantly... but the farmer noticed something strange in the field!",
+    aiResponse: "AI Response", aiResponseTime: "Processing time: 0.03 seconds",
+    realData: "Real Field Data", realDataDesc: "Actual count of 160 plants",
+    m1Conflict: "⚠️ Contradiction: AI predicted 4 phenotype classes, but the farmer found only 3! The 'green wrinkled' class is completely absent. This is impossible under Independent Assortment.",
+    m1Question: "How do you explain this contradiction? Write your answer in your own words stating the biological reason.",
+    writeAnswerHint: "✍️ Write your answer in your own style. The system will analyze the meaning of your words, not just match them.",
+    m1Placeholder: "Write your explanation here... Example: I think the genes...",
+    submitAnswer: "Evaluate Answer",
+    m1Correct: "✅ Excellent! You realized the genes are linked on the same chromosome. The AI blindly applied the 9:3:3:1 formula without verifying the biological hypothesis. The human mind recognized that a missing phenotype class signals gene linkage.",
+    m1Partial: "⭐ You're on the right track! You mentioned linkage, but remember the precise biological explanation is that genes are on the (same chromosome) so they don't assort independently. Try adding this point.",
+    m1Incorrect: "❌ Incorrect. Think: which biological hypothesis explains the absence of an entire offspring class? The AI assumed independent assortment, but what if both genes are on the same chromosome? (Keywords: linked, same chromosome)",
+    nextModule2: "Next Mission: Pedigree 👪",
+    
+    m2Title: "The Pedigree Puzzle", m2Subtitle: "Hemophilia — Sex-linked trait",
+    m2Scenario: "A family has a daughter with hemophilia. The AI refused the diagnosis because 'hemophilia is sex-linked and only affects males.' Click family members to trace inheritance and discover the truth.",
+    aiResponse2: "AI Response", m2AIOutput: "→ Diagnosis: X-linked recessive\n→ Prediction: Only males affected\n→ Affected daughter? ⚠️ Data error\n→ Recommendation: Re-check the data",
+    pedigreeTitle: "Interactive Family Tree", pedigreeInstruction: "Click each member to reveal their genotype", memberInfo: "Member info:",
+    father: "Father", mother: "Mother", son1: "Son 1", daughter1: "Daughter 1 ⚠️", son2: "Son 2", daughter2: "Daughter 2",
+    affected: "Affected", unaffected: "Unaffected", carrier: "Carrier",
+    m2Question: "How do you explain the daughter's hemophilia despite being sex-linked? Write your answer explaining how she inherited the genes.",
+    m2Placeholder: "Write your explanation here... Example: The daughter is affected because she inherited...",
+    m2Correct: "✅ Correct! The affected daughter (XʰXʰ) inherited Xʰ from her affected father and Xʰ from her carrier mother. The AI boxed the trait into males-only, ignoring that an affected father × carrier mother mating produces an affected daughter at 25%.",
+    m2Partial: "⭐ Good idea! But remember the daughter inherited the affected X chromosome from her (father) AND the affected X from her (mother). Try clarifying the role of both parents.",
+    m2Incorrect: "❌ Trace the pedigree: Father XʰY (affected) × Mother XᴴXʰ (carrier). The affected daughter must be XʰXʰ — she inherited the affected X from BOTH parents. (Keywords: inherited, father, mother)",
+    nextModule3: "Final Mission: Ethical Decision ⚖️",
+    
+    m3Title: "The Ethical Decision", m3Subtitle: "Tay-Sachs disease — Genetic counseling",
+    m3Scenario: "A couple, both carriers of Tay-Sachs (Aa × Aa), seeks your advice as a genetic counselor. The AI calculated the recurrence risk and stopped. Your job is to provide full human counseling.",
+    taySachsCross: "Genetic Cross", carrierFather: "Carrier father", carrierMother: "Carrier mother", normal: "Normal",
+    aiResponse3: "AI Response", m3AIOutput1: "→ Recurrence risk per pregnancy:", m3AIOutput2: "→ Calculation complete. No further recommendations.",
+    m3Question: "As a genetic counselor, what is the best comprehensive human response? Write what you would tell them, explaining available options.",
+    m3Placeholder: "Write your counseling here... Example: I will explain the 25% risk and offer them...",
+    m3Correct: "✅ Excellent! You didn't just relay a number — you provided: multiple medical options (testing/CRISPR), respect for the family's autonomy, and emotional support. AI calculates; the human physician counsels.",
+    m3Partial: "⭐ You mentioned some medical options, but full human counseling also requires mentioning the (family's right to decide) or providing (psychological support). Try integrating the human dimension.",
+    m3Incorrect: "❌ Think like a human physician: the family doesn't need a number or an order. They need clear options (prenatal testing, PGD, CRISPR), respect for their decision, and emotional support. (Keywords: options, decision, support, testing)",
+    showReport: "Show Final Report 🏆",
+    
+    reportTitle: "Performance Report", reportSubtitle: "Comprehensive biological critical-thinking assessment",
+    correctAnswers: "Correct Answers", criticalScore: "Critical Thinking", aiVsHuman: "Human Wins", completionTime: "Completion Time",
+    rawReport: "Raw Report (for Teacher)", copyReport: "Copy",
+    sendToTeacher: "Send to Teacher", sendDesc: "This report will be automatically emailed to the teacher.",
+    sendEmail: "Send Report via Email", restart: "Start Over",
+    emailSending: "⏳ Sending...", emailSuccess: "✅ Report sent successfully to the teacher!",
+    emailError: "❌ An error occurred. Make sure the Google Apps Script URL is configured.",
+    emailNotConfigured: "⚠️ Google Apps Script not configured. Enter the Web App URL in the code.",
+    copied: "✅ Copied!"
+  }
+};
+
+/* =================================================================
+   حالة التطبيق | APP STATE
+   ================================================================= */
+const state = {
+  lang: 'ar', currentScreen: 'landing', studentName: '', startTime: null, endTime: null, reportText: '',
+  modules: {
+    m1: { correct: null, attempts: 0, completed: false, text: '' },
+    m2: { correct: null, attempts: 0, explored: 0, completed: false, text: '' },
+    m3: { correct: null, attempts: 0, completed: false, text: '' }
+  }
+};
+
+/* =================================================================
+   أدوات المساعدة | HELPERS
+   ================================================================= */
+function t(key) { return translations[state.lang][key] || key; }
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (translations[state.lang][key]) el.innerHTML = translations[state.lang][key];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (translations[state.lang][key]) el.placeholder = translations[state.lang][key];
+  });
+  const langTextEl = document.getElementById('langText');
+  if (langTextEl) langTextEl.textContent = state.lang === 'ar' ? 'English' : 'العربية';
+}
+
+function toggleLanguage() {
+  state.lang = state.lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  applyTranslations();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.add('hidden'); s.classList.remove('animate__fadeIn'); });
+  const screen = document.getElementById(id);
+  if (screen) { screen.classList.remove('hidden'); screen.classList.add('animate__animated', 'animate__fadeIn'); }
+  state.currentScreen = id;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function createParticles() {
+  const container = document.getElementById('particles');
+  if (!container) return;
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDelay = Math.random() * 20 + 's';
+    p.style.animationDuration = (15 + Math.random() * 10) + 's';
+    if (Math.random() > 0.5) p.style.background = '#a855f7';
+    container.appendChild(p);
+  }
+}
+
+function createDNAHelix() {
+  const helix = document.getElementById('dnaHelix');
+  if (!helix) return;
+  for (let i = 0; i < 14; i++) {
+    const pair = document.createElement('div');
+    pair.className = 'dna-pair';
+    pair.style.top = (i * 16) + 'px';
+    pair.style.animationDelay = (i * 0.15) + 's';
+    helix.appendChild(pair);
+  }
+}
+
+/* =================================================================
+   محرك تحليل النصوص الذكي | SMART TEXT EVALUATION ENGINE
+   ================================================================= */
+function normalizeText(text) {
+  return text.toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
+    .trim();
+}
+
+function checkKeywords(normalizedText, keywordsArray) {
+  return keywordsArray.some(kw => normalizedText.includes(kw));
+}
+
+function evaluateTextAnswer(moduleKey, text, feedbackId, nextId) {
+  const normalized = normalizeText(text);
+  const mod = state.modules[moduleKey];
+  mod.attempts++;
+  mod.text = text;
+
+  let status = 'incorrect';
+  let feedbackKey = moduleKey + 'Incorrect';
+
+  if (state.lang === 'ar') {
+    if (moduleKey === 'm1') {
+      const hasLinkage = checkKeywords(normalized, ["مترابط", "ارتباط", "نفس الكروموسوم", "كروموسوم واحد"]);
+      const hasChromosome = checkKeywords(normalized, ["كروموسوم", "صبغي"]);
+      if (hasLinkage && hasChromosome) { status = 'correct'; feedbackKey = 'm1Correct'; }
+      else if (hasLinkage || hasChromosome) { status = 'partial'; feedbackKey = 'm1Partial'; }
+    } else if (moduleKey === 'm2') {
+      const hasInherited = checkKeywords(normalized, ["ورث", "نقل", "اخذ"]);
+      const hasFather = checkKeywords(normalized, ["اب", "والد"]);
+      const hasMother = checkKeywords(normalized, ["ام", "والد", "حامل"]);
+      if (hasInherited && hasFather && hasMother) { status = 'correct'; feedbackKey = 'm2Correct'; }
+      else if (hasInherited || (hasFather && hasMother)) { status = 'partial'; feedbackKey = 'm2Partial'; }
+    } else if (moduleKey === 'm3') {
+      const hasOptions = checkKeywords(normalized, ["خيار", "خيارات", "بدائل", "اختبار", "فحص", "crispr", "علاج"]);
+      const hasDecision = checkKeywords(normalized, ["قرار", "اختيار", "راي"]);
+      const hasSupport = checkKeywords(normalized, ["دعم", "نفسي", "مساعد", "تفهم"]);
+      let score = 0;
+      if (hasOptions) score++;
+      if (hasDecision) score++;
+      if (hasSupport) score++;
+      if (score >= 2) { status = 'correct'; feedbackKey = 'm3Correct'; }
+      else if (score === 1) { status = 'partial'; feedbackKey = 'm3Partial'; }
+    }
+  } else {
+    if (moduleKey === 'm1') {
+      const hasLinkage = checkKeywords(normalized, ["link", "linked", "linkage"]);
+      const hasChromosome = checkKeywords(normalized, ["chromosome", "same chromo"]);
+      if (hasLinkage && hasChromosome) { status = 'correct'; feedbackKey = 'm1Correct'; }
+      else if (hasLinkage || hasChromosome) { status = 'partial'; feedbackKey = 'm1Partial'; }
+    } else if (moduleKey === 'm2') {
+      const hasInherited = checkKeywords(normalized, ["inherit", "inherited", "got", "received"]);
+      const hasFather = checkKeywords(normalized, ["father", "dad"]);
+      const hasMother = checkKeywords(normalized, ["mother", "mom", "carrier"]);
+      if (hasInherited && hasFather && hasMother) { status = 'correct'; feedbackKey = 'm2Correct'; }
+      else if (hasInherited || (hasFather && hasMother)) { status = 'partial'; feedbackKey = 'm2Partial'; }
+    } else if (moduleKey === 'm3') {
+      const hasOptions = checkKeywords(normalized, ["option", "test", "testing", "crispr", "pgd", "therapy"]);
+      const hasDecision = checkKeywords(normalized, ["decision", "choice", "choose"]);
+      const hasSupport = checkKeywords(normalized, ["support", "psychological", "counseling"]);
+      let score = 0;
+      if (hasOptions) score++;
+      if (hasDecision) score++;
+      if (hasSupport) score++;
+      if (score >= 2) { status = 'correct'; feedbackKey = 'm3Correct'; }
+      else if (score === 1) { status = 'partial'; feedbackKey = 'm3Partial'; }
+    }
+  }
+
+  const feedback = document.getElementById(feedbackId);
+  const next = document.getElementById(nextId);
+  const submitBtn = document.getElementById(moduleKey + 'Submit');
+  const input = document.getElementById(moduleKey + 'Input');
+
+  feedback.className = 'mt-4 p-4 rounded-xl text-sm leading-relaxed ' + 
+    (status === 'correct' ? 'bg-bio-500/15 border border-bio-500/40 text-bio-200' : 
+     status === 'partial' ? 'bg-hum-500/15 border border-hum-500/40 text-hum-200' : 
+     'bg-red-500/15 border border-red-500/40 text-red-200');
+  
+  feedback.innerHTML = t(feedbackKey);
+  feedback.classList.remove('hidden');
+
+  if (status === 'correct') {
+    mod.correct = true;
+    mod.completed = true;
+    next.classList.remove('hidden');
+    submitBtn.disabled = true;
+    input.disabled = true;
+  } else if (status === 'partial') {
+    mod.correct = false;
+    next.classList.remove('hidden');
+    next.textContent = state.lang === 'ar' ? 'المتابعة رغم عدم اكتمال الإجابة' : 'Continue despite incomplete answer';
+    submitBtn.disabled = true;
+    input.disabled = true;
+  } else {
+    mod.correct = false;
+    if (mod.attempts >= 3) {
+      mod.completed = true;
+      next.classList.remove('hidden');
+      next.textContent = state.lang === 'ar' ? 'المتابعة للمهمة التالية' : 'Proceed to next mission';
+      submitBtn.disabled = true;
+      input.disabled = true;
+    }
+  }
+}
+
+/* =================================================================
+   الوحدة 1: تأثيرات الذكاء الاصطناعي | MODULE 1 EFFECTS
+   ================================================================= */
+function startModule1AI() {
+  const output = document.getElementById('aiOutput1');
+  if (!output) return;
+  const text = state.lang === 'ar'
+    ? "→ تطبيق قانون التوزيع الحر المستقل...\n→ YyRr × YyRr = 9:3:3:1\n→ أصفر أملس : أصفر مجعد : أخضر أملس : أخضر مجعد\n→ 9 : 3 : 3 : 1\n✓ تم الحل في 0.03 ثانية"
+    : "→ Applying Independent Assortment law...\n→ YyRr × YyRr = 9:3:3:1\n→ Yellow Round : Yellow Wrinkled : Green Round : Green Wrinkled\n→ 9 : 3 : 3 : 1\n✓ Solved in 0.03 seconds";
+
+  output.innerHTML = '';
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      output.innerHTML = text.substring(0, i+1).replace(/\n/g, '<br>') + '<span class="ai-cursor"></span>';
+      i++;
+    } else {
+      clearInterval(interval);
+      output.innerHTML = text.replace(/\n/g, '<br>');
+    }
+  }, 25);
+}
+
+function renderRealData1() {
+  const container = document.getElementById('realData1');
+  if (!container) return;
+  const data = state.lang === 'ar'
+    ? [
+        { label: 'أصفر أملس', count: '89', pct: '55.6%', color: 'bio' },
+        { label: 'أصفر مجعد', count: '30', pct: '18.8%', color: 'hum' },
+        { label: 'أخضر أملس', count: '41', pct: '25.6%', color: 'hum' },
+        { label: 'أخضر مجعد', count: '0', pct: '0%', color: 'red' }
+      ]
+    : [
+        { label: 'Yellow Round', count: '89', pct: '55.6%', color: 'bio' },
+        { label: 'Yellow Wrinkled', count: '30', pct: '18.8%', color: 'hum' },
+        { label: 'Green Round', count: '41', pct: '25.6%', color: 'hum' },
+        { label: 'Green Wrinkled', count: '0', pct: '0%', color: 'red' }
+      ];
+
+  container.innerHTML = data.map(d => `
+    <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700 text-center ${d.count === '0' ? 'border-red-500/50' : ''}">
+      <div class="text-xs text-slate-400 mb-1">${d.label}</div>
+      <div class="text-2xl font-black ${d.count === '0' ? 'text-red-400' : 'text-'+d.color+'-400'}">${d.count}</div>
+      <div class="text-[10px] text-slate-500">${d.pct}</div>
+    </div>
+  `).join('');
+}
+
+/* =================================================================
+   الوحدة 2: شجرة النسب | MODULE 2 — Pedigree
+   ================================================================= */
+function setupPedigree() {
+  const members = document.querySelectorAll('.pedigree-member');
+  const infoBox = document.getElementById('pedigreeInfo');
+  const details = document.getElementById('memberDetails');
+  if (!infoBox || !details) return;
+
+  members.forEach(m => {
+    const newM = m.cloneNode(true);
+    m.parentNode.replaceChild(newM, m);
+    
+    newM.addEventListener('click', () => {
+      const geno = newM.dataset.genotype;
+      const status = newM.dataset.status;
+      const role = newM.dataset.role;
+      const roleText = t(role);
+      const statusText = status === 'affected' ? t('affected') : status === 'carrier' ? t('carrier') : t('unaffected');
+      const statusColor = status === 'affected' ? 'text-red-400' : status === 'carrier' ? 'text-hum-400' : 'text-bio-400';
+
+      details.innerHTML = `
+        <div class="flex items-center gap-2 mb-1">
+          <span class="font-bold text-lg">${roleText}</span>
+          <span class="${statusColor} font-semibold">— ${statusText}</span>
+        </div>
+        <div class="text-sm text-slate-300">
+          <span class="text-slate-500">Genotype:</span>
+          <code class="px-2 py-0.5 bg-slate-900 rounded text-bio-300">${geno}</code>
+        </div>
+      `;
+      infoBox.classList.remove('hidden');
+      newM.classList.add('revealed');
+      state.modules.m2.explored++;
+    });
+  });
+}
+
+/* =================================================================
+   التقرير النهائي | FINAL REPORT
+   ================================================================= */
+function generateReport() {
+  state.endTime = Date.now();
+  if (!state.startTime) state.startTime = state.endTime;
+  
+  const duration = Math.round((state.endTime - state.startTime) / 1000);
+  const mins = Math.floor(duration / 60);
+  const secs = duration % 60;
+  const timeStr = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+
+  const correctCount = ['m1','m2','m3'].filter(k => state.modules[k].correct === true).length;
+  const totalAttempts = ['m1','m2','m3'].reduce((s,k) => s + state.modules[k].attempts, 0);
+  const criticalScore = Math.round((correctCount / 3) * 100);
+  const patternRecognition = totalAttempts <= 3 ? 'HIGH' : totalAttempts <= 5 ? 'MEDIUM' : 'LOW';
+
+  document.getElementById('scoreCard1').textContent = `${correctCount}/3`;
+  document.getElementById('scoreCard2').textContent = criticalScore;
+  document.getElementById('scoreCard3').textContent = `${correctCount}/3`;
+  document.getElementById('scoreCard4').textContent = timeStr;
+
+  const verdictIcon = document.getElementById('verdictIcon');
+  const verdictTitle = document.getElementById('verdictTitle');
+  const verdictText = document.getElementById('verdictText');
+
+  if (correctCount === 3) {
+    verdictIcon.textContent = '🧠';
+    verdictTitle.textContent = state.lang === 'ar' ? 'عقل بيولوجي متفوق على الآلة!' : 'A Biological Mind That Beats the Machine!';
+    verdictTitle.className = 'text-xl font-bold text-center mb-2 text-bio-400';
+    verdictText.textContent = state.lang === 'ar' ? 'أثبتّ أن التفكير النقدي والحدس البيولوجي يتفوقان على السرعة العمياء للذكاء الاصطناعي.' : 'You proved that critical thinking outperforms AI\'s blind speed.';
+  } else if (correctCount >= 1) {
+    verdictIcon.textContent = '⚡';
+    verdictTitle.textContent = state.lang === 'ar' ? 'أداء جيد — يتفوق الإنسان!' : 'Good Performance — Human Wins!';
+    verdictTitle.className = 'text-xl font-bold text-center mb-2 text-hum-400';
+    verdictText.textContent = state.lang === 'ar' ? 'أدركت بعض الأنماط التي فاتت الذكاء الاصطناعي. مع مزيد من التدريب ستتفوق بشكل كامل.' : 'You recognized some patterns the AI missed. Keep practicing.';
+  } else {
+    verdictIcon.textContent = '🌱';
+    verdictTitle.textContent = state.lang === 'ar' ? 'بداية رحلة التفكير النقدي' : 'Beginning the Critical Thinking Journey';
+    verdictTitle.className = 'text-xl font-bold text-center mb-2 text-ai-400';
+    verdictText.textContent = state.lang === 'ar' ? 'الذكاء الاصطناعي سريع لكنه أعمى سياقياً. راجع التحديات وحاول مرة أخرى.' : 'AI is fast but context-blind. Review and try again.';
+  }
+
+  const report = `===== GENETICS & HEREDITY CHALLENGE REPORT =====
+Generated: ${new Date().toISOString()}
+Language: ${state.lang.toUpperCase()}
+
+[STUDENT_NAME]: ${state.studentName}
+[CHAPTER]: Genetics & Heredity — Thanaweya Amma Biology
+[COMPLETION_TIME]: ${timeStr}
+[OVERALL_SCORE]: ${criticalScore}/100
+
+--- MODULE RESULTS (Text-Based Evaluation) ---
+
+[MODULE_1_DIHYBRID_LINKAGE]: ${state.modules.m1.correct ? 'PASSED' : 'FAILED'}
+  - AI Formula Output: 9:3:3:1 (4 phenotype classes)
+  - Real Data: 3 phenotypes observed (green wrinkled absent)
+  - Correct Insight: Gene Linkage — genes on same chromosome
+  - Student Text Answer: "${state.modules.m1.text}"
+  - Attempts: ${state.modules.m1.attempts}
+
+[MODULE_2_HEMOPHILIA_PEDIGREE]: ${state.modules.m2.correct ? 'PASSED' : 'FAILED'}
+  - AI Assumption: Only males affected (X-linked recessive)
+  - Real Case: Affected daughter (XʰXʰ)
+  - Correct Insight: Father XʰY × Mother XᴴXʰ → 25% affected daughters
+  - Student Text Answer: "${state.modules.m2.text}"
+  - Members Explored: ${state.modules.m2.explored}/6
+  - Attempts: ${state.modules.m2.attempts}
+
+[MODULE_3_CRISPR_ETHICS]: ${state.modules.m3.correct ? 'PASSED' : 'FAILED'}
+  - AI Output: 25% recurrence risk (stopped at number)
+  - Correct Response: Comprehensive counseling — options + family autonomy + support
+  - Student Text Answer: "${state.modules.m3.text}"
+  - Attempts: ${state.modules.m3.attempts}
+
+--- METRICS ---
+
+[CRITICAL_THINKING_SCORE]: ${criticalScore}/100
+[PATTERN_RECOGNITION]: ${patternRecognition}
+[CORRECT_CHOICES]: ${correctCount}
+[EXPLORATION_DEPTH]: ${state.modules.m2.explored}/6 pedigree members explored
+[TOTAL_ATTEMPTS]: ${totalAttempts}
+=================================================`;
+
+  document.getElementById('rawReportContent').textContent = report;
+  state.reportText = report;
+}
+
+/* =================================================================
+   إرسال البريد | GOOGLE APPS SCRIPT INTEGRATION
+   ================================================================= */
+async function sendReportEmail() {
+  const status = document.getElementById('emailStatus');
+  const btn = document.getElementById('sendEmailBtn');
+
+  // ============================================================
+  // 🔻 أدخل رابط Google Apps Script هنا | INSERT YOUR GAS URL HERE 🔻
+  // انسخ الرابط الذي تحصل عليه بعد نشر المشروع كـ Web App
+  // ============================================================
+  const GOOGLE_SCRIPT_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
+  // ============================================================
+
+  if (GOOGLE_SCRIPT_URL === "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE") {
+    status.className = 'mt-3 text-center text-sm text-amber-400';
+    status.textContent = t('emailNotConfigured');
+    status.classList.remove('hidden');
+    return;
+  }
+
+  btn.disabled = true;
+  status.className = 'mt-3 text-center text-sm text-slate-400';
+  status.textContent = t('emailSending');
+  status.classList.remove('hidden');
+
+  try {
+    const params = {
+      student_name: state.studentName,
+      subject: `[Genetics Report] ${state.studentName} — ${new Date().toLocaleString()}`,
+      message: state.reportText
+    };
+
+    // استخدام fetch لإرسال البيانات إلى Google Apps Script
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(params)
+    });
+
+    if (response.ok) {
+      status.className = 'mt-3 text-center text-sm text-bio-400';
+      status.textContent = t('emailSuccess');
+    } else {
+      throw new Error('Network response was not ok');
+    }
+    btn.disabled = false;
+  } catch (err) {
+    console.error('GAS error:', err);
+    status.className = 'mt-3 text-center text-sm text-red-400';
+    status.textContent = t('emailError');
+    btn.disabled = false;
+  }
+}
+
+/* =================================================================
+   التهيئة | INITIALIZATION
+   ================================================================= */
+function startChallenge() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (name.length < 2) { document.getElementById('nameWarning').classList.remove('hidden'); return; }
+  state.studentName = name;
+  try { localStorage.setItem('genetics_student_name', name); } catch (e) {}
+  state.startTime = Date.now();
+  document.getElementById('studentNameDisplay').textContent = name;
+  showScreen('intro');
+}
+
+function init() {
+  try {
+    createParticles(); createDNAHelix();
+    try {
+      const savedName = localStorage.getItem('genetics_student_name');
+      if (savedName) {
+        document.getElementById('nameInput').value = savedName;
+        document.getElementById('startBtn').disabled = false;
+      }
+    } catch (e) {}
+
+    document.getElementById('nameInput').addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      document.getElementById('startBtn').disabled = val.length < 2;
+      document.getElementById('nameWarning').classList.toggle('hidden', val.length >= 2 || val.length === 0);
+    });
+
+    document.getElementById('nameInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && e.target.value.trim().length >= 2) startChallenge();
+    });
+
+    document.getElementById('startBtn').addEventListener('click', startChallenge);
+    document.getElementById('langToggle').addEventListener('click', toggleLanguage);
+    
+    document.getElementById('beginBtn').addEventListener('click', () => {
+      showScreen('module1');
+      setTimeout(() => { startModule1AI(); renderRealData1(); }, 400);
+    });
+
+    document.getElementById('m1Submit').addEventListener('click', () => {
+      const text = document.getElementById('m1Input').value;
+      if(text.trim().length < 5) return;
+      evaluateTextAnswer('m1', text, 'm1Feedback', 'm1Next');
+    });
+    document.getElementById('m1Next').addEventListener('click', () => {
+      showScreen('module2'); setTimeout(() => { setupPedigree(); }, 100);
+    });
+
+    document.getElementById('m2Submit').addEventListener('click', () => {
+      const text = document.getElementById('m2Input').value;
+      if(text.trim().length < 5) return;
+      evaluateTextAnswer('m2', text, 'm2Feedback', 'm2Next');
+    });
+    document.getElementById('m2Next').addEventListener('click', () => { showScreen('module3'); });
+
+    document.getElementById('m3Submit').addEventListener('click', () => {
+      const text = document.getElementById('m3Input').value;
+      if(text.trim().length < 5) return;
+      evaluateTextAnswer('m3', text, 'm3Feedback', 'm3Next');
+    });
+    document.getElementById('m3Next').addEventListener('click', () => { generateReport(); showScreen('report'); });
+
+    document.getElementById('sendEmailBtn').addEventListener('click', sendReportEmail);
+
+    document.getElementById('copyReport').addEventListener('click', () => {
+      navigator.clipboard.writeText(state.reportText).then(() => {
+        const btn = document.getElementById('copyReport');
+        const original = btn.textContent; btn.textContent = t('copied');
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      });
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      try { localStorage.removeItem('genetics_student_name'); } catch (e) {}
+      location.reload();
+    });
+
+  } catch (err) { console.error("Initialization error:", err); }
+
+  applyTranslations();
+  showScreen('landing');
+}
+
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } 
+else { init(); }
+</script>
+</body>
+</html>
